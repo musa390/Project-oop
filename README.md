@@ -8,6 +8,7 @@ This package combines the supplied Customer Frontend, Admin Frontend, Spring Boo
 - **Admin product management:** Admin product list, create, edit, archive and image upload use the backend API. Product and variant changes are stored in MySQL. Image files are stored in a Docker volume and served through the frontend proxy.
 - **Inventory:** Admin stock adjustments update the MySQL inventory table and record a stock movement.
 - **Admin authentication:** the first Admin is created from `APP_ADMIN_EMAIL` and `APP_ADMIN_PASSWORD`. No default password is included. Admin routes are protected by backend role checks.
+- **SEO sitemap:** `/sitemap.xml` includes the public pages and live product URLs. Set `NEXT_PUBLIC_SITE_URL` to the canonical customer-site URL; Docker Compose defaults it to `http://localhost:3000`.
 - **Customer accounts:** customer registration/sign-in uses the backend. Signed-in carts and wishlists are synchronized with MySQL. Guest cart/wishlist data is merged when the customer signs in.
 - **Orders and checkout:** signed-in customer checkout uses server-calculated totals, coupon validation and an idempotency key. Orders, order items, payment demo records, coupon redemptions and order status history are stored in MySQL. Admin order status updates use the backend.
 - **Persistence:** cart, wishlist, inventory, order, payment and coupon runtime adapters now use JDBC/MySQL rather than process-local in-memory stores.
