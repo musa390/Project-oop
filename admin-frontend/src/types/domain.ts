@@ -1,0 +1,9 @@
+export type ProductVariant = { id: string; size: '30ml'|'50ml'|'100ml'; sku: string; price: number; stock: number; active: boolean };
+export type Product = { id: string; name: string; slug: string; sku: string; description: string; brand: string; category: string; collection: string; gender: string; fragranceFamily: string; topNotes: string[]; heartNotes: string[]; baseNotes: string[]; longevity: string; sillage: string; status: 'Active'|'Draft'|'Archived'; featured: boolean; newArrival: boolean; bestseller: boolean; images: string[]; variants: ProductVariant[] };
+export type OrderStatus = 'Pending'|'Confirmed'|'Processing'|'Shipped'|'Out for Delivery'|'Delivered'|'Cancelled';
+export type OrderEvent = { status: OrderStatus; at: string; note: string; by: string };
+export type OrderDetail = { id: string; customerId: string; customerName: string; email: string; phone: string; address: string; items: Array<{productId:string; name:string; variant:string; quantity:number; unitPrice:number}>; subtotal: number; deliveryCharge: number; discount: number; total: number; status: OrderStatus; paymentMethod: 'bKash Demo'|'Nagad Demo'|'Cash on Delivery'; paymentReference?: string; timeline: OrderEvent[] };
+export type StockMovement = { id: string; productId: string; variantId: string; productName: string; variant: string; delta: number; reason: string; reference: string; createdAt: string; actor: string };
+export type Coupon = { code: string; type: 'percentage'|'fixed'; value: number; minimumOrder: number; maximumDiscount?: number; expiresAt: string; usageLimit: number; used: number; active: boolean };
+export type Permission = 'dashboard.read'|'products.read'|'products.write'|'orders.read'|'orders.write'|'inventory.read'|'inventory.write'|'customers.read'|'content.write'|'staff.write'|'settings.write';
+export type StaffRole = 'SUPER_ADMIN'|'ADMIN'|'MANAGER'|'INVENTORY_MANAGER'|'ORDER_MANAGER'|'CONTENT_MANAGER';

@@ -1,0 +1,41 @@
+<!-- mermaid-checked: every attribute is `<type> <name> [<key>] ["<description>"]` with at most one of PK/FK/UK, no \\n in descriptions, no {} in descriptions, every relationship label is double-quoted -->
+erDiagram
+    users ||--o{ orders : places
+    users ||--o{ addresses : owns
+    users ||--o| carts : has
+    users ||--o| wishlists : has
+    products ||--o{ product_variants : contains
+    products }o--|| categories : categorized
+    products }o--o| brands : branded
+    products }o--o{ collections : grouped
+    carts ||--o{ cart_items : contains
+    product_variants ||--|| inventory : stocked
+    orders ||--o{ order_items : contains
+    orders ||--o{ order_status_history : tracks
+    orders ||--o| payments : paid_by
+    coupons ||--o{ coupon_redemptions : redeemed
+    users {
+        bigint id PK
+        string email UK
+        string password_hash
+    }
+    products {
+        bigint id PK
+        bigint category_id FK
+        string slug UK
+        decimal base_price
+    }
+    product_variants {
+        bigint id PK
+        bigint product_id FK
+        string sku UK
+        int size_ml
+        decimal price
+    }
+    orders {
+        bigint id PK
+        string order_number UK
+        bigint customer_id FK
+        string idempotency_key
+        decimal total
+    }

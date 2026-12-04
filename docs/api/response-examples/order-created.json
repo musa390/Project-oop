@@ -1,0 +1,10 @@
+{
+  "orderNumber": "LP-2026-000001",
+  "status": "PENDING",
+  "paymentMethod": "cod",
+  "currency": "BDT",
+  "subtotal": 7800.00,
+  "discount": 780.00,
+  "deliveryFee": 120.00,
+  "total": 7140.00
+}

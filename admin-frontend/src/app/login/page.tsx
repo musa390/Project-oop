@@ -1,0 +1,11 @@
+'use client';
+import { FormEvent, useState } from 'react';
+import Link from 'next/link';
+import { LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
+import { appMode } from '@/lib/api/client';
+import { authApi } from '@/lib/api/services/auth.api';
+export default function LoginPage(){
+ const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [busy,setBusy]=useState(false); const [message,setMessage]=useState('');
+ async function submit(e:FormEvent){e.preventDefault();setMessage('');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMessage('Enter a valid email address.');return;}if(password.length<12){setMessage('Password must be at least 12 characters.');return;}if(appMode==='mock'){setMessage('Mock mode: login is disabled until a backend auth service is connected. No fake session was created.');return;}setBusy(true);try{await authApi.login(email,password);window.location.href='/';}catch(err){setMessage(err instanceof Error?err.message:(err as {message?:string})?.message||'Unable to sign in.');}finally{setBusy(false)}}
+ return <main className="login-shell"><section className="login-card"><div className="login-brand"><span className="login-mark"><ShieldCheck size={24}/></span><div><strong>LUXE PERFUME</strong><small>ADMINISTRATION</small></div></div><p className="eyebrow">SECURE ACCESS</p><h1>Welcome back</h1><p className="login-muted">Sign in with your authorized administrator account.</p><form onSubmit={submit}><label>Email address<span className="login-input"><Mail size={17}/><input type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="admin@yourstore.com"/></span></label><label>Password<span className="login-input"><LockKeyhole size={17}/><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required placeholder="At least 12 characters"/></span></label>{message&&<p className="login-error" role="alert">{message}</p>}<button disabled={busy} className="login-submit">{busy?'Signing in…':'Sign in'}</button></form><p className="login-mode">{appMode==='mock'?'Development Mock Mode · authentication unavailable':'Live API · server-managed HttpOnly session'}</p><Link href="/" className="login-back">Return to dashboard preview</Link></section></main>
+}

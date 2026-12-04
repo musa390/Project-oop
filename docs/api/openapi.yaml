@@ -1,0 +1,124 @@
+openapi: 3.0.3
+info:
+  title: Luxe Perfume API
+  version: 1.0.0
+  description: Versioned customer and administration contract. Payments are demo-only.
+servers:
+  - url: http://localhost:8080/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /auth/register:
+    post: {operationId: register, tags: [Authentication], responses: {'201': {description: Registered}, '400': {$ref: '#/components/responses/BadRequest'}}}
+  /auth/login:
+    post: {operationId: login, tags: [Authentication], responses: {'200': {description: Authenticated}, '401': {description: Unauthorized}}}
+  /auth/logout:
+    post: {operationId: logout, tags: [Authentication], responses: {'204': {description: Logged out}}}
+  /auth/refresh:
+    post: {operationId: refresh, tags: [Authentication], responses: {'200': {description: Refreshed}}}
+  /auth/me:
+    get: {operationId: currentUser, tags: [Authentication], responses: {'200': {description: Current user}, '401': {description: Unauthorized}}}
+  /products:
+    get: {operationId: listProducts, tags: [Catalog], security: [], responses: {'200': {description: Paginated products}}}
+  /products/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: integer, format: int64}}]
+    get: {operationId: getProduct, tags: [Catalog], security: [], responses: {'200': {description: Product}, '404': {description: Not found}}}
+  /products/slug/{slug}:
+    parameters: [{name: slug, in: path, required: true, schema: {type: string}}]
+    get: {operationId: getProductBySlug, tags: [Catalog], security: [], responses: {'200': {description: Product}, '404': {description: Not found}}}
+  /categories:
+    get: {operationId: listCategories, tags: [Catalog], security: [], responses: {'200': {description: Categories}}}
+  /brands:
+    get: {operationId: listBrands, tags: [Catalog], security: [], responses: {'200': {description: Brands}}}
+  /collections:
+    get: {operationId: listCollections, tags: [Catalog], security: [], responses: {'200': {description: Collections}}}
+  /cart:
+    get: {operationId: getCart, tags: [Cart], responses: {'200': {description: Cart}}}
+  /cart/items:
+    post:
+      operationId: addCartItem
+      tags: [Cart]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/CartItemRequest'}}}}
+      responses: {'200': {description: Cart}, '400': { $ref: '#/components/responses/BadRequest' }}
+  /cart/items/{variantId}:
+    parameters: [{name: variantId, in: path, required: true, schema: {type: integer, format: int64}}]
+    patch:
+      operationId: updateCartItem
+      tags: [Cart]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/QuantityRequest'}}}}
+      responses: {'200': {description: Cart}}
+    delete: {operationId: removeCartItem, tags: [Cart], responses: {'200': {description: Cart}}}
+  /wishlist:
+    get: {operationId: getWishlist, tags: [Wishlist], responses: {'200': {description: Wishlist}}}
+  /wishlist/items:
+    post:
+      operationId: addWishlistItem
+      tags: [Wishlist]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ProductRequest'}}}}
+      responses: {'200': {description: Wishlist}}
+  /wishlist/items/{productId}:
+    parameters: [{name: productId, in: path, required: true, schema: {type: integer, format: int64}}]
+    delete: {operationId: removeWishlistItem, tags: [Wishlist], responses: {'200': {description: Wishlist}}}
+  /checkout/preview:
+    post:
+      operationId: previewCheckout
+      tags: [Checkout]
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/CouponRequest'}}}}
+      responses: {'200': {description: Server calculated totals}, '422': {description: Invalid coupon}}
+  /coupons/validate:
+    post:
+      operationId: validateCoupon
+      tags: [Checkout]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/CouponRequest'}}}}
+      responses: {'200': {description: Validated totals}}
+  /orders:
+    get: {operationId: listOrders, tags: [Orders], responses: {'200': {description: Orders}}}
+    post:
+      operationId: createOrder
+      tags: [Orders]
+      parameters: [{name: Idempotency-Key, in: header, required: true, schema: {type: string, maxLength: 100}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/PlaceOrderRequest'}}}}
+      responses: {'200': {description: Order}, '409': {description: Conflict}}
+  /orders/{orderNumber}:
+    parameters: [{name: orderNumber, in: path, required: true, schema: {type: string}}]
+    get: {operationId: getOrder, tags: [Orders], responses: {'200': {description: Order}, '404': {description: Not found}}}
+  /orders/{orderNumber}/tracking:
+    parameters: [{name: orderNumber, in: path, required: true, schema: {type: string}}]
+    get: {operationId: trackOrder, tags: [Orders], responses: {'200': {description: Tracking history}}}
+  /orders/{orderNumber}/cancel:
+    parameters: [{name: orderNumber, in: path, required: true, schema: {type: string}}]
+    post: {operationId: cancelOrder, tags: [Orders], responses: {'200': {description: Cancelled order}, '409': {description: Invalid transition}}}
+  /admin/orders:
+    get: {operationId: adminListOrders, tags: [Admin], security: [{bearerAuth: []}], responses: {'200': {description: Orders}}}
+  /admin/orders/{orderNumber}/status:
+    parameters: [{name: orderNumber, in: path, required: true, schema: {type: string}}]
+    patch:
+      operationId: adminUpdateOrderStatus
+      tags: [Admin]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/StatusRequest'}}}}
+      responses: {'200': {description: Updated order}}
+  /admin/inventory:
+    get: {operationId: adminInventory, tags: [Admin], responses: {'200': {description: Inventory}}}
+  /admin/inventory/{variantId}:
+    parameters: [{name: variantId, in: path, required: true, schema: {type: integer, format: int64}}]
+    patch:
+      operationId: adjustInventory
+      tags: [Admin]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/InventoryRequest'}}}}
+      responses: {'200': {description: Inventory}}
+  /admin/payments:
+    get: {operationId: adminPayments, tags: [Admin], responses: {'200': {description: Demo payment records}}}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  responses:
+    BadRequest: {description: Validation error}
+  schemas:
+    CartItemRequest: {type: object, required: [variantId, quantity], properties: {variantId: {type: integer, format: int64}, quantity: {type: integer, minimum: 1}}}
+    QuantityRequest: {type: object, required: [quantity], properties: {quantity: {type: integer, minimum: 1}}}
+    ProductRequest: {type: object, required: [productId], properties: {productId: {type: integer, format: int64}}}
+    CouponRequest: {type: object, properties: {couponCode: {type: string, example: LUXE10}}}
+    Address: {type: object, required: [recipient, line1, city, phone], properties: {recipient: {type: string}, line1: {type: string}, city: {type: string}, phone: {type: string}}}
+    PlaceOrderRequest: {type: object, required: [address, paymentMethod], properties: {address: {$ref: '#/components/schemas/Address'}, couponCode: {type: string}, paymentMethod: {type: string, enum: [bkash, nagad, cod]}}}
+    StatusRequest: {type: object, required: [status], properties: {status: {type: string, enum: [PENDING, CONFIRMED, PROCESSING, SHIPPED, OUT_FOR_DELIVERY, DELIVERED, CANCELLED]}}}
+    InventoryRequest: {type: object, required: [delta, reason], properties: {delta: {type: integer}, reason: {type: string}}}

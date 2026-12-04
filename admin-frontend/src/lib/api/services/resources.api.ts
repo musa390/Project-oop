@@ -1,0 +1,12 @@
+import { apiRequest } from '../client';
+export const resourcesApi = {
+ categories:{list:()=>apiRequest<unknown[]>('/categories'),create:(v:unknown)=>apiRequest('/categories',{method:'POST',body:JSON.stringify(v)}),update:(id:string,v:unknown)=>apiRequest(`/categories/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify(v)}),remove:(id:string)=>apiRequest<void>(`/categories/${encodeURIComponent(id)}`,{method:'DELETE'})},
+ brands:{list:()=>apiRequest<unknown[]>('/brands'),create:(v:unknown)=>apiRequest('/brands',{method:'POST',body:JSON.stringify(v)}),update:(id:string,v:unknown)=>apiRequest(`/brands/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify(v)}),remove:(id:string)=>apiRequest<void>(`/brands/${encodeURIComponent(id)}`,{method:'DELETE'})},
+ customers:{list:(page=1,limit=20)=>apiRequest<{items:unknown[];total:number}>(`/customers?page=${page}&limit=${limit}`),get:(id:string)=>apiRequest(`/customers/${encodeURIComponent(id)}`)},
+ inventory:{movements:()=>apiRequest<unknown[]>('/inventory/movements'),adjust:(variantId:string,delta:number,reason:string)=>apiRequest('/inventory/adjustments',{method:'POST',body:JSON.stringify({variantId,delta,reason})})},
+ banners:{list:()=>apiRequest<unknown[]>('/banners'),create:(v:unknown)=>apiRequest('/banners',{method:'POST',body:JSON.stringify(v)}),update:(id:string,v:unknown)=>apiRequest(`/banners/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify(v)}),remove:(id:string)=>apiRequest<void>(`/banners/${encodeURIComponent(id)}`,{method:'DELETE'})},
+ newsletter:{list:()=>apiRequest<unknown[]>('/newsletter/subscribers'),export:()=>apiRequest<unknown>('/newsletter/subscribers/export')},
+ messages:{list:()=>apiRequest<unknown[]>('/contact-messages'),get:(id:string)=>apiRequest(`/contact-messages/${encodeURIComponent(id)}`),update:(id:string,v:unknown)=>apiRequest(`/contact-messages/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify(v)})},
+ staff:{list:()=>apiRequest<unknown[]>('/staff'),create:(v:unknown)=>apiRequest('/staff',{method:'POST',body:JSON.stringify(v)}),update:(id:string,v:unknown)=>apiRequest(`/staff/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify(v)}),disable:(id:string)=>apiRequest(`/staff/${encodeURIComponent(id)}/disable`,{method:'POST'})},
+ settings:{get:()=>apiRequest<Record<string,unknown>>('/settings'),update:(v:Record<string,unknown>)=>apiRequest('/settings',{method:'PATCH',body:JSON.stringify(v)})}
+};

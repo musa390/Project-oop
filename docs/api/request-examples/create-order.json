@@ -1,0 +1,10 @@
+{
+  "address": {
+    "recipient": "Amina Rahman",
+    "line1": "12 Gulshan Avenue",
+    "city": "Dhaka",
+    "phone": "+8801700000000"
+  },
+  "couponCode": "LUXE10",
+  "paymentMethod": "cod"
+}

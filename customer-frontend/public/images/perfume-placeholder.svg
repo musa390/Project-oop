@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Perfume bottle placeholder">
+  <rect width="600" height="800" fill="#eeeae2"/>
+  <ellipse cx="300" cy="690" rx="150" ry="24" fill="#d7d0c3"/>
+  <rect x="255" y="135" width="90" height="70" rx="8" fill="#a78c59"/>
+  <rect x="225" y="205" width="150" height="50" rx="8" fill="#c4a66b"/>
+  <path d="M195 285 Q195 255 225 255 H375 Q405 255 405 285 V640 Q405 675 370 675 H230 Q195 675 195 640Z" fill="#c5b18b" stroke="#9c8357" stroke-width="8"/>
+  <rect x="220" y="390" width="160" height="125" rx="4" fill="#eeeae2" opacity=".9"/>
+  <text x="300" y="455" font-family="Georgia,serif" font-size="34" text-anchor="middle" fill="#806b48">LUXE</text>
+  <text x="300" y="490" font-family="Arial,sans-serif" font-size="14" letter-spacing="4" text-anchor="middle" fill="#806b48">PARFUMS</text>
+</svg>

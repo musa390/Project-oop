@@ -1,0 +1,1 @@
+CREATE TABLE payments (payment_id VARCHAR(60) PRIMARY KEY, order_number VARCHAR(40) NOT NULL UNIQUE, method VARCHAR(30) NOT NULL, amount DECIMAL(12,2) NOT NULL, status VARCHAR(30) NOT NULL, reference VARCHAR(100) NOT NULL, demo BOOLEAN NOT NULL, receipt_label VARCHAR(180) NOT NULL, created_at TIMESTAMP(3) NOT NULL, FOREIGN KEY(order_number) REFERENCES orders(order_number));

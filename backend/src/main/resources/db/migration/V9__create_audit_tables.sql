@@ -1,0 +1,1 @@
+CREATE TABLE audit_logs (id BIGINT AUTO_INCREMENT PRIMARY KEY, actor_user_id BIGINT, action VARCHAR(100) NOT NULL, entity_type VARCHAR(80) NOT NULL, entity_id VARCHAR(80), details JSON, created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX ix_audit_entity(entity_type, entity_id), FOREIGN KEY(actor_user_id) REFERENCES users(id));
