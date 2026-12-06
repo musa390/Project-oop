@@ -18,7 +18,7 @@
     <description>Cart, checkout, inventory, order, coupon and demo payment domain</description>
 
     <properties>
-        <java.version>25</java.version>
+        <java.version>21</java.version>
         <!-- Security override: resolves Spring Security advisories reported for the Boot 3.4.3 BOM. -->
         <spring-security.version>6.5.10</spring-security.version>
     </properties>
