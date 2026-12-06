@@ -13,6 +13,7 @@ import {
 
 type Props = { active: string; query: string; notify: (message: string) => void };
 type PanelProps = Pick<Props, "query" | "notify">;
+type NotifyProps = Pick<Props, "notify">;
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : "The request could not be completed.";
 const dateLabel = (value: string | null) => value ? new Date(value).toLocaleString() : "No schedule";
@@ -81,7 +82,7 @@ function CustomersPanel({ query, notify }: PanelProps) {
   </section>;
 }
 
-function StaffPanel({ notify }: PanelProps) {
+function StaffPanel({ notify }: NotifyProps) {
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [editing, setEditing] = useState<StaffMember | null>(null);
   const [open, setOpen] = useState(false);
@@ -160,7 +161,7 @@ const localDateTimeValue = (value: string | null) => {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
 
-function BannersPanel({ notify }: PanelProps) {
+function BannersPanel({ notify }: NotifyProps) {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [editing, setEditing] = useState<Banner | null>(null);
   const [form, setForm] = useState<BannerDraft>(emptyBanner);
@@ -219,7 +220,7 @@ function BannersPanel({ notify }: PanelProps) {
   </section>;
 }
 
-function SettingsPanel({ notify }: PanelProps) {
+function SettingsPanel({ notify }: NotifyProps) {
   const [settings, setSettings] = useState<StoreSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
