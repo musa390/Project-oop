@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/uploads/:path*", destination: `${process.env.BACKEND_INTERNAL_URL || "http://localhost:8080"}/uploads/:path*` }];
   },
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
     formats: ["image/avif", "image/webp"],
     deviceSizes: [360, 390, 640, 750, 828, 1080, 1200, 1440, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],

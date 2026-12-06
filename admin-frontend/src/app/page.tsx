@@ -404,7 +404,7 @@ export default function AdminHome() {
                 <td>
                   <div className="row-actions">
                     <button title="View Details" onClick={()=>{setSelected(p);setModal("view")}}><Eye size={16}/></button>
-                    <button title="Edit Flacon" onClick={()=>{setForm({name:p.name,category:p.collection||p.category,sku:p.sku,price:String(p.price),stock:String(p.stock),size:p.size,image:p.image||""});setSelected(p);setModal("add")}}><Pencil size={16}/></button>
+                    <button title="Edit Flacon" onClick={()=>{const v=p.variants?.find(x=>`${x.sizeMl}ml`===p.size);setForm({name:p.name,category:p.collection||p.category,sku:p.sku,price:String(p.price),stock:String(v?.stock??p.stock),size:p.size,image:p.image||""});setSelected(p);setModal("add")}}><Pencil size={16}/></button>
                     <button title="Delete" onClick={()=>deleteProduct(p)}><Trash2 size={16}/></button>
                   </div>
                 </td>

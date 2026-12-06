@@ -23,8 +23,8 @@ function readProductSlugs(payload: unknown): string[] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!configuredUrl) throw new Error("NEXT_PUBLIC_SITE_URL must be set to generate the sitemap.");
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL || (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
 
   let baseUrl: URL;
   try {
@@ -37,14 +37,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     throw new Error("NEXT_PUBLIC_SITE_URL must use HTTP or HTTPS.");
   }
 
+  let products: string[] = [];
   const backendUrl = process.env.BACKEND_INTERNAL_URL || "http://localhost:8080";
-  const response = await fetch(new URL("/api/v1/products", backendUrl), {
-    cache: "no-store",
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!response.ok) throw new Error(`Could not load products for the sitemap (${response.status}).`);
+  try {
+    const response = await fetch(new URL("/api/v1/products", backendUrl), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (response.ok) {
+      products = readProductSlugs(await response.json());
+    }
+  } catch {
+    // Keep static sitemap routes available even if the backend is sleeping on cold start.
+  }
 
-  const products = readProductSlugs(await response.json());
   const base = baseUrl.toString().replace(/\/$/, "");
   const uniqueRoutes = [...new Set([...staticRoutes, ...products.map((slug) => `/products/${encodeURIComponent(slug)}`)])];
 
