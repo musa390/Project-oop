@@ -2,19 +2,29 @@ package com.luxeperfume.application.checkout;
 
 import com.luxeperfume.application.common.*;
 import com.luxeperfume.application.port.*;
+import com.luxeperfume.application.settings.StoreSettings;
 import com.luxeperfume.domain.cart.*;
 import com.luxeperfume.domain.checkout.*;
 import com.luxeperfume.domain.coupon.Coupon;
 import com.luxeperfume.domain.inventory.Inventory;
+import com.luxeperfume.domain.common.Money;
+import com.luxeperfume.domain.shipping.ShippingPolicy;
 import java.time.Clock;
 import java.util.*;
+import java.util.function.Supplier;
 
 /** Re-prices everything on the server. Nothing from the browser (price, subtotal, total) is trusted. */
 public class CheckoutService {
     private final CartRepository carts; private final CatalogPort catalog; private final InventoryRepository inventory;
     private final CouponRepository coupons; private final CheckoutCalculator calculator; private final Clock clock;
+    private final Supplier<StoreSettings> settings;
     public CheckoutService(CartRepository c, CatalogPort cat, InventoryRepository i, CouponRepository cp, CheckoutCalculator calc, Clock clock) {
+        this(c, cat, i, cp, calc, clock, StoreSettings::defaults);
+    }
+    public CheckoutService(CartRepository c, CatalogPort cat, InventoryRepository i, CouponRepository cp,
+                           CheckoutCalculator calc, Clock clock, Supplier<StoreSettings> settings) {
         carts = c; catalog = cat; inventory = i; coupons = cp; calculator = calc; this.clock = clock;
+        this.settings = settings;
     }
 
     public PricedCart price(long customerId, String couponCode) {
@@ -33,6 +43,10 @@ public class CheckoutService {
             coupon = coupons.findByCode(couponCode.trim().toUpperCase()).orElseThrow(() -> new BusinessException(ErrorCode.COUPON_UNKNOWN, "Unknown coupon"));
             uses = coupons.customerUses(coupon.code(), customerId);
         }
-        return new PricedCart(lines, variants, calculator.calculate(lines, coupon, uses, clock.instant()), coupon);
+        StoreSettings current = settings.get();
+        ShippingPolicy shipping = new ShippingPolicy(Money.of(current.freeShippingThreshold().toPlainString()),
+                Money.of(current.shippingFee().toPlainString()));
+        return new PricedCart(lines, variants,
+                calculator.calculate(lines, coupon, uses, clock.instant(), shipping, current.taxRate()), coupon);
     }
 }

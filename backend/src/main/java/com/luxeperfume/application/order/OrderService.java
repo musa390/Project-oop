@@ -75,7 +75,7 @@ public class OrderService {
                 items.add(new OrderItem(v.variantId(), v.productId(), v.productName(), v.sku(), v.ml(), l.unitPrice(), l.quantity()));
             }
             var t = pc.totals();
-            Order o = new Order(number, c.customerId(), c.customer(), c.address(), items, t.subtotal(), t.discount(), t.shipping(), t.total(),
+            Order o = new Order(number, c.customerId(), c.customer(), c.address(), items, t.subtotal(), t.discount(), t.shipping(), t.tax(), t.total(),
                     coupon == null ? null : coupon.code(), method.code(), c.idempotencyKey(), clock.instant());
 
             Order winner = orders.saveIfKeyAbsent(o);
