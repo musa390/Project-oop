@@ -11,7 +11,7 @@ public class Order {
     private final String orderNumber; private final long customerId;
     private final CustomerSnapshot customer; private final AddressSnapshot address;
     private final List<OrderItem> items;
-    private final Money subtotal, discount, shipping, total;
+    private final Money subtotal, discount, shipping, tax, total;
     private final String couponCode, paymentMethod, idempotencyKey; private final Instant createdAt;
     private OrderStatus status = OrderStatus.PENDING;
     private final List<StatusChange> history = new ArrayList<>();
@@ -19,9 +19,16 @@ public class Order {
     public Order(String orderNumber, long customerId, CustomerSnapshot customer, AddressSnapshot address,
                  List<OrderItem> items, Money subtotal, Money discount, Money shipping, Money total,
                  String couponCode, String paymentMethod, String idempotencyKey, Instant createdAt) {
+        this(orderNumber, customerId, customer, address, items, subtotal, discount, shipping, Money.ZERO,
+                total, couponCode, paymentMethod, idempotencyKey, createdAt);
+    }
+
+    public Order(String orderNumber, long customerId, CustomerSnapshot customer, AddressSnapshot address,
+                 List<OrderItem> items, Money subtotal, Money discount, Money shipping, Money tax, Money total,
+                 String couponCode, String paymentMethod, String idempotencyKey, Instant createdAt) {
         if (items == null || items.isEmpty()) throw new IllegalArgumentException("Order needs items");
         this.orderNumber = orderNumber; this.customerId = customerId; this.customer = customer; this.address = address;
-        this.items = List.copyOf(items); this.subtotal = subtotal; this.discount = discount; this.shipping = shipping;
+        this.items = List.copyOf(items); this.subtotal = subtotal; this.discount = discount; this.shipping = shipping; this.tax = tax;
         this.total = total; this.couponCode = couponCode; this.paymentMethod = paymentMethod;
         this.idempotencyKey = idempotencyKey; this.createdAt = createdAt;
         history.add(new StatusChange(OrderStatus.PENDING, "system", createdAt));
@@ -38,6 +45,7 @@ public class Order {
     public Money subtotal() { return subtotal; }
     public Money discount() { return discount; }
     public Money shipping() { return shipping; }
+    public Money tax() { return tax; }
     public Money total() { return total; }
     public String couponCode() { return couponCode; }
     public String paymentMethod() { return paymentMethod; }

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { productsApi, type ApiProduct, type ProductWrite } from "@/lib/api/services/products.api";
 import { authApi } from "@/lib/api/services/auth.api";
 import { uploadProductImage, apiRequest } from "@/lib/api/client";
+import OperationalPanel from "@/components/operational-panels";
 import {
   Activity, ArrowUpRight, Bell, Boxes, BriefcaseBusiness,
   ChevronDown, ChevronLeft, ChevronRight, CircleHelp,
@@ -47,15 +48,14 @@ export default function AdminHome() {
  const [orders,setOrders] = useState<Order[]>([]);
  const [payments,setPayments] = useState<Array<{paymentId:string;orderNumber:string;methodCode:string;amount:number;status:string;reference:string;demo:boolean;receiptLabel:string;createdAt:string}>>([]);
  const [managed,setManaged] = useState<Record<string, ManagedRow[]>>({});
- const [settingsSaved,setSettingsSaved] = useState(false);
-
+ const [role,setRole] = useState<"ADMIN"|"STAFF"|null>(null);
 
  const [filter,setFilter] = useState("All");
  const [modal,setModal] = useState<"add"|"view"|"order-view"|"settings"|"logout"|null>(null);
  const [selected,setSelected] = useState<Item|null>(null);
  const [selectedOrder,setSelectedOrder] = useState<Order|null>(null);
  const [toast,setToast] = useState("");
- const [form,setForm] = useState({name:"",category:"Signature",sku:"",price:"",stock:"",size:"50ml",image:""});
+ const [form,setForm] = useState({name:"",description:"",category:"Signature",sku:"",price:"",stock:"",size:"50ml",image:""});
  const [period,setPeriod] = useState("Last 7 days");
  const [mobileOpen,setMobileOpen] = useState(false);
  const [dark,setDark] = useState(false);
@@ -67,6 +67,7 @@ export default function AdminHome() {
      try {
        const session=await authApi.me();
        if(!["ADMIN","STAFF"].includes(session.role)){window.location.replace("/login");return;}
+       if(alive)setRole(session.role as "ADMIN"|"STAFF");
      } catch { if(alive) window.location.replace("/login");return; }
      const [productResult,orderResult,paymentResult]=await Promise.allSettled([
        productsApi.list(),
@@ -99,7 +100,7 @@ export default function AdminHome() {
    const previous=selected?.variants||[];
    const variants=selected ? previous.map(v=>v.sizeMl===selectedSize?{sku:form.sku,sizeMl:selectedSize,price:Number(form.price),stock:Number(form.stock),active:true}:{sku:v.sku,sizeMl:v.sizeMl,price:v.price,stock:v.stock,active:v.active}) : [{sku:form.sku,sizeMl:selectedSize,price:Number(form.price),stock:Number(form.stock),active:true}];
    if(selected && !previous.some(v=>v.sizeMl===selectedSize)) variants.push({sku:form.sku,sizeMl:selectedSize,price:Number(form.price),stock:Number(form.stock),active:true});
-   return {name:form.name.trim(),slug:selected?.slug||slugify(form.name),description:selected?.description||"",price:selected?(selectedSize===100||!previous.some(v=>v.sizeMl===100)?Number(form.price):(selected.basePrice??Number(form.price))):Number(form.price),oldPrice:selected?.oldPrice??null,brand:selected?.brand||"LUXE PARFUMS",category:form.category,collection:form.category,gender:selected?.gender||"Unisex",fragranceFamily:selected?.fragranceFamily||form.category,badge:selected?.badge||null,longevity:selected?.longevity||"",sillage:selected?.sillage||"",topNotes:selected?.topNotes||[],heartNotes:selected?.heartNotes||[],baseNotes:selected?.baseNotes||[],images:selected?(form.image&&form.image!==selected.image?[form.image]:(selected.images||[])):(form.image?[form.image]:[]),variants,active:true,featured:selected?.featured||false};
+   return {name:form.name.trim(),slug:selected?.slug||slugify(form.name),description:form.description.trim(),price:selected?(selectedSize===100||!previous.some(v=>v.sizeMl===100)?Number(form.price):(selected.basePrice??Number(form.price))):Number(form.price),oldPrice:selected?.oldPrice??null,brand:selected?.brand||"LUXE PARFUMS",category:form.category,collection:form.category,gender:selected?.gender||"Unisex",fragranceFamily:selected?.fragranceFamily||form.category,badge:selected?.badge||null,longevity:selected?.longevity||"",sillage:selected?.sillage||"",topNotes:selected?.topNotes||[],heartNotes:selected?.heartNotes||[],baseNotes:selected?.baseNotes||[],images:selected?(form.image&&form.image!==selected.image?[form.image]:(selected.images||[])):(form.image?[form.image]:[]),variants,active:true,featured:selected?.featured||false};
  };
  const createProduct = async (e:React.FormEvent) => {
    e.preventDefault();
@@ -108,7 +109,7 @@ export default function AdminHome() {
      const payload=makeProductPayload();
      const saved=selected?await productsApi.update(selected.id,payload):await productsApi.create(payload);
      setProducts(prev=>selected?prev.map(x=>x.id===selected.id?mapApiProduct(saved):x):[mapApiProduct(saved),...prev]);
-     setSelected(null);setModal(null);setForm({name:"",category:"Signature",sku:"",price:"",stock:"",size:"50ml",image:""});
+     setSelected(null);setModal(null);setForm({name:"",description:"",category:"Signature",sku:"",price:"",stock:"",size:"50ml",image:""});
      notify(selected?"Product saved to the database.":"Product created in the database.");
    } catch(err) { notify((err as {message?:string})?.message||"Could not save product. Check admin access and API."); }
  };
@@ -174,7 +175,7 @@ export default function AdminHome() {
      {!collapsed&&<><span>Dhaka Flagship Workspace</span><ChevronDown size={14}/></>}
    </div>
    <nav>
-     {nav.map(group=>(
+     {nav.filter(group=>role==="ADMIN"||group.label!=="ADMINISTRATION").map(group=>(
        <div className="nav-group" key={group.label}>
          <div className="nav-label">{!collapsed&&group.label}</div>
          {group.items.map(([label,Icon])=>(
@@ -224,7 +225,7 @@ export default function AdminHome() {
        </button>
        <button className="profile" onClick={()=>setModal("settings")}>
          <span className="avatar">A</span>
-         <span><b>Store Admin</b><small>Super Administrator</small></span>
+         <span><b>{role==="STAFF"?"Store Staff":"Store Admin"}</b><small>{role==="STAFF"?"Staff":"Administrator"}</small></span>
          <ChevronDown size={15}/>
        </button>
      </div>
@@ -238,7 +239,7 @@ export default function AdminHome() {
         <p>{isDashboard?"Here’s what’s happening with your luxury perfume boutique today.":`Manage your store ${active.toLowerCase()} and keep operations running beautifully.`}</p>
       </div>
       <div className="heading-actions">
-        {isProductPage&&<button className="btn primary" onClick={()=>{setSelected(null);setForm({name:"",category:"Signature",sku:"",price:"",stock:"",size:"50ml",image:""});setModal("add")}}><Plus size={16}/> Add product</button>}
+        {isProductPage&&<button className="btn primary" onClick={()=>{setSelected(null);setForm({name:"",description:"",category:"Signature",sku:"",price:"",stock:"",size:"50ml",image:""});setModal("add")}}><Plus size={16}/> Add product</button>}
         {isDashboard&&<>
           <select value={period} onChange={e=>setPeriod(e.target.value)}>
             <option>Last 7 days</option>
@@ -404,7 +405,7 @@ export default function AdminHome() {
                 <td>
                   <div className="row-actions">
                     <button title="View Details" onClick={()=>{setSelected(p);setModal("view")}}><Eye size={16}/></button>
-                    <button title="Edit Flacon" onClick={()=>{const v=p.variants?.find(x=>`${x.sizeMl}ml`===p.size);setForm({name:p.name,category:p.collection||p.category,sku:p.sku,price:String(p.price),stock:String(v?.stock??p.stock),size:p.size,image:p.image||""});setSelected(p);setModal("add")}}><Pencil size={16}/></button>
+                    <button title="Edit Flacon" onClick={()=>{const v=p.variants?.find(x=>`${x.sizeMl}ml`===p.size);setForm({name:p.name,description:p.description||"",category:p.collection||p.category,sku:p.sku,price:String(p.price),stock:String(v?.stock??p.stock),size:p.size,image:p.image||""});setSelected(p);setModal("add")}}><Pencil size={16}/></button>
                     <button title="Delete" onClick={()=>deleteProduct(p)}><Trash2 size={16}/></button>
                   </div>
                 </td>
@@ -533,30 +534,9 @@ export default function AdminHome() {
       </div>
     </div>}
 
-    {!isDashboard&&!isProductPage&&!isOrderPage&&active==="Settings"&&<div className="panel data-panel">
-      <div className="toolbar">
-        <div>
-          <b className="section-title">Boutique settings & configuration</b>
-          <div className="toolbar-hint">Editable store parameters and delivery thresholds.</div>
-        </div>
-        <Badge tone="success">Active Configuration</Badge>
-      </div>
-      <div className="settings-grid">
-        {(managed.Settings||[]).map(row=>(
-          <label className="settings-field" key={row.id}>
-            <span>{row.name}</span>
-            <input defaultValue={row.detail} onBlur={e=>setManaged(prev=>({...prev,Settings:(prev.Settings||[]).map(x=>x.id===row.id?{...x,detail:e.target.value}:x)}))}/>
-            <small>{row.meta}</small>
-          </label>
-        ))}
-      </div>
-      <div className="toolbar-actions" style={{padding:"16px 20px"}}>
-        <button className="btn primary" onClick={()=>{setSettingsSaved(true);notify("Store settings successfully saved.");}}>Save configuration</button>
-        {settingsSaved&&<Badge tone="success">Saved locally</Badge>}
-      </div>
-    </div>}
+    {!isDashboard&&!isProductPage&&!isOrderPage&&["Customers","Banners","Contact Messages","Staff","Settings"].includes(active)&&role&&<OperationalPanel active={active} query={query} notify={notify}/>}
 
-    {!isDashboard&&!isProductPage&&!isOrderPage&&(["Categories","Brands","Collections","Customers","Payments","Coupons","Reviews","Banners","Newsletter","Contact Messages","Staff","Roles & Permissions"].includes(active))&&<div className="panel data-panel">
+    {!isDashboard&&!isProductPage&&!isOrderPage&&(["Categories","Brands","Collections","Payments","Coupons","Reviews","Newsletter","Roles & Permissions"].includes(active))&&<div className="panel data-panel">
       <div className="toolbar">
         <div>
           <b className="section-title">{active} directory</b>
@@ -634,6 +614,11 @@ export default function AdminHome() {
     {modal==="add"&&<form onSubmit={createProduct}>
       <label>Perfume name
         <input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="e.g. Midnight Oud"/>
+      </label>
+
+      <label>Product description
+        <textarea rows={5} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Describe the fragrance and the details customers should know."/>
+        <small>Displayed on the customer product page.</small>
       </label>
 
       <label className="image-upload-field">

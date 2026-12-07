@@ -50,6 +50,7 @@ The initial 12 products and their descriptions, image URLs, prices and starting 
    - `JWT_SECRET`: a random secret of at least 32 characters
    - `APP_ADMIN_EMAIL`: the email you will use to sign in to Admin
    - `APP_ADMIN_PASSWORD`: your own password, at least 12 characters
+   - `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`: your SMTP mailbox, verified sender and support inbox
 
    Keep `.env` private. Do not upload it or share its contents.
 
@@ -69,6 +70,8 @@ The initial 12 products and their descriptions, image URLs, prices and starting 
    Sign in to Admin using the email/password you entered in `.env`.
 
 Flyway applies the database migrations automatically on backend startup. The 12 supplied catalogue products are seeded once into the new database volume.
+
+The customer contact form sends through the backend SMTP configuration and saves each submission in the Admin contact inbox. Configure valid SMTP credentials and a sender address authorized by your provider; secrets belong only in `.env` or your deployment secret store. Store Settings controls contact details, display-only currency labels, shipping thresholds and tax. Checkout prices remain stored in BDT, and Cash on Delivery is the only enabled payment method.
 
 ## Existing Docker stack and existing database safety
 

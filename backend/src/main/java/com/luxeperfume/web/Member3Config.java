@@ -6,6 +6,7 @@ import com.luxeperfume.application.inventory.InventoryService;
 import com.luxeperfume.application.order.OrderService;
 import com.luxeperfume.application.port.*;
 import com.luxeperfume.application.wishlist.WishlistService;
+import com.luxeperfume.application.settings.StoreSettingsService;
 import com.luxeperfume.domain.checkout.CheckoutCalculator;
 import com.luxeperfume.domain.notification.*;
 import com.luxeperfume.domain.payment.*;
@@ -23,11 +24,12 @@ public class Member3Config {
     @Bean ShippingPolicy shippingPolicy(@Value("${luxe.shipping.free-threshold:8000}") long threshold, @Value("${luxe.shipping.standard-charge:120}") long charge) {
         return new ShippingPolicy(Money.of(threshold), Money.of(charge));
     }
-    @Bean PaymentMethodRegistry paymentMethods() { return new PaymentMethodRegistry(List.of(new BkashDemoPayment(), new NagadDemoPayment(), new CashOnDeliveryPayment())); }
+    @Bean PaymentMethodRegistry paymentMethods() { return new PaymentMethodRegistry(List.of(new CashOnDeliveryPayment())); }
     /** No Resend key -> log notifier. Add an EmailTransport bean later and pass it here. */
     @Bean NotificationService notificationService() { return new EmailNotification(null, new LogNotification()); }
-    @Bean CheckoutService checkoutService(CartRepository c, CatalogPort cat, InventoryRepository i, CouponRepository cp, ShippingPolicy sp, Clock clock) {
-        return new CheckoutService(c, cat, i, cp, new CheckoutCalculator(sp), clock);
+    @Bean CheckoutService checkoutService(CartRepository c, CatalogPort cat, InventoryRepository i, CouponRepository cp,
+                                          ShippingPolicy sp, Clock clock, StoreSettingsService settings) {
+        return new CheckoutService(c, cat, i, cp, new CheckoutCalculator(sp), clock, settings::current);
     }
     @Bean CartService cartService(CartRepository c, CatalogPort cat, InventoryRepository i) { return new CartService(c, cat, i); }
     @Bean WishlistService wishlistService(WishlistRepository w) { return new WishlistService(w); }

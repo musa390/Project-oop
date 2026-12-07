@@ -233,3 +233,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.storefront-banners { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; padding:16px max(28px,calc((100% - 1220px)/2)); background:#100b06; }
+.storefront-banner { position:relative; min-height:130px; overflow:hidden; border:1px solid var(--line); background:#171008; }
+.storefront-banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.storefront-banner::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.08)); }
+.storefront-banner span { position:absolute; z-index:1; left:20px; bottom:18px; max-width:80%; color:var(--cream); font:500 24px "Cormorant Garamond",serif; }
+.contact-info-list { display:grid !important; gap:0 !important; margin:20px 0 !important; }
+.contact-info-list p { display:grid; gap:5px; margin:0; padding:12px 0; border-bottom:1px solid var(--line); font-size:11px; }
+.contact-info-list p b { color:var(--gold2); }
+.contact-info-list p span { color:var(--muted); line-height:1.6; }
+.contact-info-list .contact-social { display:flex; flex-direction:row; flex-wrap:wrap; gap:12px; }
+.contact-info-list a { color:var(--gold2); }
+@media(max-width:650px) { .storefront-banners { grid-template-columns:1fr; padding:12px 17px; } .storefront-banner { min-height:110px; } }
